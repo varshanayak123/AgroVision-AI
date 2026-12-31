@@ -1,0 +1,38 @@
+import io
+import uuid
+
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from app import model
+from app.diseases import ADVICE, CLASSES
+from app.main import app
+
+client = TestClient(app)
+headers = {"X-Client-Id": str(uuid.uuid4())}
+
+
+def upload(data, lang="en"):
+    return client.post(f"/predict?lang={lang}", headers=headers, files={"file": ("a.png", data, "image/png")})
+
+
+def test_rejects_non_image():
+    assert upload(b"hello").status_code == 400
+
+
+def test_rejects_large_file():
+    assert upload(b"0" * (5 * 1024 * 1024 + 1)).status_code == 413
+
+
+def test_demo_is_labelled(monkeypatch):
+    monkeypatch.setattr(model, "model_available", lambda: False)
+    monkeypatch.setenv("DEMO_MODE", "true")
+    buf = io.BytesIO()
+    Image.new("RGB", (50, 50), "green").save(buf, "PNG")
+    body = upload(buf.getvalue(), "mr").json()
+    assert body["demo"] and body["confidence"] is None
+
+
+def test_every_class_has_advice():
+    assert len(CLASSES) == 25
+    assert all(set(ADVICE[c[2]]) == {"en", "hi", "mr"} for c in CLASSES.values())

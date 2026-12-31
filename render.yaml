@@ -1,0 +1,16 @@
+# Optional Render blueprint. TensorFlow needs more than 512 MB RAM, so pick a plan with 2 GB.
+services:
+  - type: web
+    name: agrovision-api
+    runtime: docker
+    rootDir: backend
+    healthCheckPath: /health
+    envVars:
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: DEMO_MODE
+        value: "false"
