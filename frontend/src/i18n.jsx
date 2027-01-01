@@ -3,6 +3,9 @@ import { createContext, useContext, useEffect, useState } from 'react'
 const ids = ['en', 'hi', 'mr']
 // Each entry: [English, Hindi, Marathi]
 const text = {
+  selectCrop: ['Select the crop', 'फसल चुनें', 'पीक निवडा'],
+  tip: ['Fill the photo with one leaf, on a plain background if possible.', 'फोटो में एक ही पत्ती बड़ी दिखाएँ, हो सके तो सादी पृष्ठभूमि रखें।', 'फोटोमध्ये एकच पान मोठे दिसू द्या, शक्य असल्यास साधी पार्श्वभूमी ठेवा.'],
+  Tomato: ['Tomato', 'टमाटर', 'टोमॅटो'], Potato: ['Potato', 'आलू', 'बटाटा'], Apple: ['Apple', 'सेब', 'सफरचंद'], Grape: ['Grape', 'अंगूर', 'द्राक्ष'], Corn: ['Corn', 'मक्का', 'मका'],
   home: ['Home', 'होम', 'मुख्यपृष्ठ'],
   detect: ['Detect Disease', 'रोग पहचानें', 'रोग ओळखा'],
   history: ['Scan History', 'जाँच इतिहास', 'तपासणी इतिहास'],

@@ -4,7 +4,7 @@ from typing import Literal
 from uuid import UUID
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Header, HTTPException, UploadFile
+from fastapi import FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
 
@@ -28,6 +28,7 @@ def health():
 
 @app.post("/predict")
 def predict(file: UploadFile = File(...), lang: Literal["en", "hi", "mr"] = "en",
+            crop: Literal["Tomato", "Potato", "Apple", "Grape", "Corn"] = Query(...),
             x_client_id: UUID = Header()):
     data = file.file.read(MAX_BYTES + 1)  # kept in memory only, never stored by us
     if len(data) > MAX_BYTES:
@@ -44,7 +45,7 @@ def predict(file: UploadFile = File(...), lang: Literal["en", "hi", "mr"] = "en"
                 "confidence": None, "low_confidence": False, "saved": False}
 
     try:
-        label, score = model.classify(img)
+        label, score = model.classify(img, crop)
         info = describe(label, lang)
     except Exception:
         logging.exception("Inference failed")

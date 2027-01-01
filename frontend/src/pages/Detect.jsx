@@ -6,6 +6,7 @@ import Result from '../components/Result.jsx'
 export default function Detect() {
   const { t, lang } = useLang()
   const [file, setFile] = useState(null)
+  const [crop, setCrop] = useState('')
   const [preview, setPreview] = useState('')
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
@@ -25,7 +26,7 @@ export default function Detect() {
 
   async function analyze() {
     setBusy(true); setError(''); setResult(null)
-    try { setResult(await predict(file, lang)) }
+    try { setResult(await predict(file, lang, crop)) }
     catch (e) { console.error(e); setError('failed') }
     finally { setBusy(false) }
   }
@@ -41,13 +42,21 @@ export default function Detect() {
   return (
     <div className="mx-auto max-w-2xl">
       <h1>{t('detect')}</h1>
+      <label className="mb-3 block font-semibold">
+        {t('selectCrop')}
+        <select className="card mt-1 block w-full p-2" value={crop} disabled={busy} onChange={(e) => { setCrop(e.target.value); setResult(null) }}>
+          <option value="" disabled>—</option>
+          {['Tomato', 'Potato', 'Apple', 'Grape', 'Corn'].map((c) => <option key={c} value={c}>{t(c)}</option>)}
+        </select>
+      </label>
+      <p className="mb-3 text-sm">{t('tip')}</p>
       <div className="card border-2 border-dashed text-center" onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => { e.preventDefault(); pick(e.dataTransfer.files[0]) }}>
         {preview && <img src={preview} alt={file.name} className="mx-auto mb-3 max-h-72 rounded-lg" />}
         <p className="mb-3">{t('drop')}</p>
         <div className="flex flex-wrap justify-center gap-3">{input('choose')}{input('camera', true)}</div>
       </div>
-      <button className="btn mt-4 w-full" disabled={!file || busy} onClick={analyze}>{busy ? t('loading') : t('analyze')}</button>
+      <button className="btn mt-4 w-full" disabled={!file || !crop || busy} onClick={analyze}>{busy ? t('loading') : t('analyze')}</button>
       {busy && <div className="mx-auto mt-4 size-10 animate-spin rounded-full border-4 border-green-200 border-t-green-700" />}
       {error && <p role="alert" className="mt-3 text-red-700">{t(error)}</p>}
       {result && <Result result={result} />}

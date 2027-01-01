@@ -13,9 +13,9 @@ async function request(path, options = {}) {
   return res.json()
 }
 
-export function predict(file, lang) {
+export function predict(file, lang, crop) {
   const body = new FormData()
   body.append('file', file)
-  return request(`/predict?lang=${lang}`, { method: 'POST', body })
+  return request(`/predict?lang=${lang}&crop=${crop}`, { method: 'POST', body })
 }
 export const getHistory = () => request('/history')

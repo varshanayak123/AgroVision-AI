@@ -13,7 +13,7 @@ headers = {"X-Client-Id": str(uuid.uuid4())}
 
 
 def upload(data, lang="en"):
-    return client.post(f"/predict?lang={lang}", headers=headers, files={"file": ("a.png", data, "image/png")})
+    return client.post(f"/predict?lang={lang}&crop=Tomato", headers=headers, files={"file": ("a.png", data, "image/png")})
 
 
 def test_rejects_non_image():
@@ -36,3 +36,17 @@ def test_demo_is_labelled(monkeypatch):
 def test_every_class_has_advice():
     assert len(CLASSES) == 25
     assert all(set(ADVICE[c[2]]) == {"en", "hi", "mr"} for c in CLASSES.values())
+
+
+def test_prediction_stays_within_selected_crop(monkeypatch):
+    import numpy as np
+
+    labels = ["Grape___Black_rot", "Tomato___Early_blight"]
+
+    class Fake:
+        def predict(self, batch, verbose=0):
+            return np.array([[0.7, 0.3]])
+
+    monkeypatch.setattr(model, "load", lambda: (Fake(), labels))
+    label, score = model.classify(Image.new("RGB", (10, 10)), "Tomato")
+    assert label == "Tomato___Early_blight" and abs(score - 0.3) < 1e-6
