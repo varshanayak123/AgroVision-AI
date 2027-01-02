@@ -53,6 +53,10 @@ def predict(file: UploadFile = File(...), lang: Literal["en", "hi", "mr"] = "en"
 
     confidence = round(score * 100, 1)
     low = score < float(os.getenv("CONFIDENCE_THRESHOLD", "0.70"))
+    if score < float(os.getenv("MIN_CONFIDENCE", "0.40")):
+        # Too uncertain: send no disease or advice, and do not save it
+        return {"crop_name": info["crop_name"], "unidentified": True, "demo": False,
+                "confidence": None, "low_confidence": False, "saved": False}
     saved = False
     if db.configured():
         row = {k: info[k] for k in ("crop_name", "disease_name", "symptoms", "prevention_tips")}

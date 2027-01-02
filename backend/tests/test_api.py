@@ -50,3 +50,12 @@ def test_prediction_stays_within_selected_crop(monkeypatch):
     monkeypatch.setattr(model, "load", lambda: (Fake(), labels))
     label, score = model.classify(Image.new("RGB", (10, 10)), "Tomato")
     assert label == "Tomato___Early_blight" and abs(score - 0.3) < 1e-6
+
+
+def test_very_low_confidence_gives_no_diagnosis(monkeypatch):
+    monkeypatch.setattr(model, "model_available", lambda: True)
+    monkeypatch.setattr(model, "classify", lambda img, crop: ("Tomato___Early_blight", 0.02))
+    buf = io.BytesIO()
+    Image.new("RGB", (50, 50), "green").save(buf, "PNG")
+    body = upload(buf.getvalue()).json()
+    assert body["unidentified"] and "disease_name" not in body
